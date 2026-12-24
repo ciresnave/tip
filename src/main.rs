@@ -15,17 +15,26 @@ fn main() {
     println!();
     println!(
         "Tip ({:.0}%): {:.2}",
-        &input_percentage_as_float,
-        &input_cost_as_float * (&input_percentage_as_float / 100f32)
+        input_percentage_as_float,
+        input_cost_as_float * (input_percentage_as_float / 100f32)
     );
 }
 
-fn only_float_chars(input: &String) -> String {
-    let mut return_string = String::from("");
-    for current_char in input.chars() {
-        if current_char.is_digit(10) || current_char == '.' {
-            return_string.push(current_char)
-        }
+fn only_float_chars(input: &str) -> String {
+    input
+        .chars()
+        .filter(|c| c.is_ascii_digit() || *c == '.')
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::only_float_chars;
+
+    #[test]
+    fn keeps_digits_and_points() {
+        assert_eq!(only_float_chars("$1,234.50"), "1234.50");
+        assert_eq!(only_float_chars(" 18 %"), "18");
+        assert_eq!(only_float_chars("none"), "");
     }
-    return return_string;
 }
