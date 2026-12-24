@@ -5,3 +5,14 @@ Audit of 2026-12-24: each run-time sentence in `README.md` needs a test that fai
 - Claims audited: 10; 1 had no test.
 - Sentences removed or folded away as unpinnable: 0.
 - Claims now: 10; tested 10; untested 0.
+
+## Known-bad check of the new tests
+
+One hand break at a time (not cargo-mutants): did the named test fail?
+
+| Test | Failed | Break |
+| --- | --- | --- |
+| `prints_the_prompts_and_the_tip` | yes | prompt text changed |
+| `a_minus_sign_is_ignored_and_the_percentage_is_shown_whole` | yes | percentage not rounded |
+| `a_large_tip_has_no_thousands_separators` | yes | thousands separator |
+| `an_answer_without_one_number_panics` | yes | asks again on bad input |
