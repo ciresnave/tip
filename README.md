@@ -15,7 +15,7 @@ Tip (18%): 222.21
 - Everything except digits and `.` is ignored in what you type, so `$`, `,`, `%`
   and a minus sign make no difference.
 - The percentage is shown as a whole number, and the tip with two decimals.
-- It does one calculation and exits. If an answer has no digits or has two
+- It takes no arguments, does one calculation and exits. If an answer has no digits or has two
   points, it panics and does not ask again.
 
 This program is not on crates.io; the `tip` crate there is another project.
