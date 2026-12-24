@@ -1,0 +1,25 @@
+# tip
+
+A command-line tip calculator. It asks for the cost before tip and the tip
+percentage, then prints the tip.
+
+```console
+$ cargo run --quiet
+Welcome to the tip calculator!
+Please enter the total cost before tip: $1,234.50
+Please enter the tip percentage: 18%
+
+Tip (18%): 222.21
+```
+
+- Everything except digits and `.` is ignored in what you type, so `$`, `,`, `%`
+  and a minus sign make no difference.
+- The percentage is shown as a whole number, and the tip with two decimals.
+- It does one calculation and exits. If an answer has no digits or has two
+  points, it panics and does not ask again.
+
+This program is not on crates.io; the `tip` crate there is another project.
+
+## License
+
+MIT
