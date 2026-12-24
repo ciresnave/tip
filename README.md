@@ -16,6 +16,7 @@ Tip (18%): 222.21
   and a minus sign make no difference.
 - The percentage is shown rounded to a whole number, but the tip is worked out
   from the number you typed. The tip has two decimals and no thousands separators.
+  How an exact half is rounded, and the text of the panic, are unspecified.
 - It takes no arguments, does one calculation and exits. If an answer has no digits or has two
   points, it panics and does not ask again.
 

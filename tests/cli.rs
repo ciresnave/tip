@@ -40,6 +40,13 @@ fn a_minus_sign_is_ignored_and_the_percentage_is_shown_whole() {
 }
 
 #[test]
+fn a_large_tip_has_no_thousands_separators() {
+    let output = run("10000\n20\n");
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert!(printed.ends_with("Tip (20%): 2000.00\n"), "{printed}");
+}
+
+#[test]
 fn an_answer_without_one_number_panics() {
     for input in ["none\n10\n", "1.2.3\n10\n", "10\n\n"] {
         assert!(!run(input).status.success(), "{input:?}");

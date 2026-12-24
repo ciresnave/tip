@@ -6,5 +6,5 @@ Each reader is a new agent given only `README.md`, 2026-12-24.
 | --- | --- | --- |
 | 1 | Haiku | 4; fixed where a gap |
 | 2 | Haiku | 2; fixed or inherent |
-| 3 | Haiku | 3; rounding of display and tip stated; left unexercised: half-cent rounding, panic message |
-| 4 (narrow) | Haiku | fix answered |
+| 3 | Haiku | 3; rounding of display and tip stated; half-cent rounding and panic message stated as unspecified in the README |
+| narrow check (not a clean trial) | Haiku | fix answered |
