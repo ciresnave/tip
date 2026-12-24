@@ -15,8 +15,8 @@ fn main() {
     println!();
     println!(
         "Tip ({:.0}%): {:.2}",
-        &input_percentage_as_float,
-        &input_cost_as_float * (&input_percentage_as_float / 100f32)
+        input_percentage_as_float,
+        input_cost_as_float * (input_percentage_as_float / 100f32)
     );
 }
 
