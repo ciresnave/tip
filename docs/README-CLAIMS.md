@@ -15,4 +15,5 @@ One hand break at a time (not cargo-mutants): did the named test fail?
 | `prints_the_prompts_and_the_tip` | yes | prompt text changed |
 | `a_minus_sign_is_ignored_and_the_percentage_is_shown_whole` | yes | percentage not rounded |
 | `a_large_tip_has_no_thousands_separators` | yes | thousands separator |
-| `an_answer_without_one_number_panics` | yes | asks again on bad input |
+| `an_answer_without_one_number_is_asked_again` | yes | the old `main.rs`, which panics |
+| `input_that_ends_early_exits_with_an_error` | yes | the old `main.rs`, which exits 101 |

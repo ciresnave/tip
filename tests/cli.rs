@@ -47,12 +47,24 @@ fn a_large_tip_has_no_thousands_separators() {
 }
 
 #[test]
-fn an_answer_without_one_number_panics() {
-    for input in ["none\n10\n", "1.2.3\n10\n", "10\n\n"] {
-        let output = run(input);
-        assert!(!output.status.success(), "{input:?}");
-        // It does not ask again.
+fn an_answer_without_one_number_is_asked_again() {
+    for bad in ["none", "1.2.3", ""] {
+        let output = run(&format!("{bad}\n10\n{bad}\n20\n"));
+        assert!(output.status.success(), "{bad:?}");
         let printed = String::from_utf8(output.stdout).unwrap();
-        assert_eq!(printed.matches("total cost").count(), 1, "{printed}");
+        assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
+        assert_eq!(printed.matches("tip percentage").count(), 2, "{printed}");
+        assert_eq!(printed.matches("That is not a number.\n").count(), 2);
+        assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
+    }
+}
+
+#[test]
+fn input_that_ends_early_exits_with_an_error() {
+    for input in ["", "10\n", "none\n"] {
+        let output = run(input);
+        assert_eq!(output.status.code(), Some(1), "{input:?}");
+        let error = String::from_utf8(output.stderr).unwrap();
+        assert!(error.contains("No more input."), "{error}");
     }
 }
