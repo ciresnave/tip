@@ -14,7 +14,8 @@ Tip (18%): 222.21
 
 - Everything except digits and `.` is ignored in what you type, so `$`, `,`, `%`
   and a minus sign make no difference.
-- The percentage is shown as a whole number, and the tip with two decimals.
+- The percentage is shown rounded to a whole number, but the tip is worked out
+  from the number you typed. The tip has two decimals and no thousands separators.
 - It takes no arguments, does one calculation and exits. If an answer has no digits or has two
   points, it panics and does not ask again.
 
