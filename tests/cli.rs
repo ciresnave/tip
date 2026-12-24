@@ -49,6 +49,10 @@ fn a_large_tip_has_no_thousands_separators() {
 #[test]
 fn an_answer_without_one_number_panics() {
     for input in ["none\n10\n", "1.2.3\n10\n", "10\n\n"] {
-        assert!(!run(input).status.success(), "{input:?}");
+        let output = run(input);
+        assert!(!output.status.success(), "{input:?}");
+        // It does not ask again.
+        let printed = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(printed.matches("total cost").count(), 1, "{printed}");
     }
 }
