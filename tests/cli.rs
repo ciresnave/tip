@@ -68,3 +68,23 @@ fn input_that_ends_early_exits_with_an_error() {
         assert!(error.contains("No more input."), "{error}");
     }
 }
+
+#[test]
+fn money_is_exact_and_a_half_cent_is_rounded_up() {
+    for (input, tip) in [
+        ("0.10\n25\n", "Tip (25%): 0.03\n"),
+        ("1234567.89\n100\n", "Tip (100%): 1234567.89\n"),
+        ("10\n12.5\n", "Tip (13%): 1.25\n"),
+    ] {
+        let printed = String::from_utf8(run(input).stdout).unwrap();
+        assert!(printed.ends_with(tip), "{printed}");
+    }
+}
+
+#[test]
+fn a_cost_with_three_decimals_is_asked_again() {
+    let output = run("1.005\n10\n20\n");
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
+    assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
+}
