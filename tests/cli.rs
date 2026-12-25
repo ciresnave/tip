@@ -1,0 +1,70 @@
+use std::{
+    io::Write as _,
+    process::{Command, Output, Stdio},
+};
+
+fn run(input: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tip"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn prints_the_prompts_and_the_tip() {
+    let output = run("$1,234.50\n18%\n");
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        "Welcome to the tip calculator!\n\
+         Please enter the total cost before tip: \
+         Please enter the tip percentage: \n\
+         Tip (18%): 222.21\n"
+    );
+}
+
+#[test]
+fn a_minus_sign_is_ignored_and_the_percentage_is_shown_whole() {
+    let output = run("-10\n12.6\n");
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert!(printed.ends_with("Tip (13%): 1.26\n"), "{printed}");
+}
+
+#[test]
+fn a_large_tip_has_no_thousands_separators() {
+    let output = run("10000\n20\n");
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert!(printed.ends_with("Tip (20%): 2000.00\n"), "{printed}");
+}
+
+#[test]
+fn an_answer_without_one_number_is_asked_again() {
+    for bad in ["none", "1.2.3", ""] {
+        let output = run(&format!("{bad}\n10\n{bad}\n20\n"));
+        assert!(output.status.success(), "{bad:?}");
+        let printed = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
+        assert_eq!(printed.matches("tip percentage").count(), 2, "{printed}");
+        assert_eq!(printed.matches("That is not a number.\n").count(), 2);
+        assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
+    }
+}
+
+#[test]
+fn input_that_ends_early_exits_with_an_error() {
+    for input in ["", "10\n", "none\n"] {
+        let output = run(input);
+        assert_eq!(output.status.code(), Some(1), "{input:?}");
+        let error = String::from_utf8(output.stderr).unwrap();
+        assert!(error.contains("No more input."), "{error}");
+    }
+}
