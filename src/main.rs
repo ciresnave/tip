@@ -33,7 +33,16 @@ fn ask<T>(
             eprintln!("\nNo more input.");
             std::process::exit(1);
         };
-        if let Some(number) = parse(&line.unwrap()) {
+        let answer = match line {
+            Ok(line) => parse(&line),
+            // The line was not UTF-8; it has been consumed.
+            Err(error) if error.kind() == io::ErrorKind::InvalidData => None,
+            Err(error) => {
+                eprintln!("\nCannot read input: {error}");
+                std::process::exit(1);
+            }
+        };
+        if let Some(number) = answer {
             return number;
         }
         println!("That is not a number.");

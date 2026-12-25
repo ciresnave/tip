@@ -3,7 +3,7 @@ use std::{
     process::{Command, Output, Stdio},
 };
 
-fn run(input: &str) -> Output {
+fn run(input: impl AsRef<[u8]>) -> Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_tip"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -14,7 +14,7 @@ fn run(input: &str) -> Output {
         .stdin
         .take()
         .unwrap()
-        .write_all(input.as_bytes())
+        .write_all(input.as_ref())
         .unwrap();
     child.wait_with_output().unwrap()
 }
@@ -49,7 +49,7 @@ fn a_large_tip_has_no_thousands_separators() {
 #[test]
 fn an_answer_without_one_number_is_asked_again() {
     for bad in ["none", "1.2.3", ""] {
-        let output = run(&format!("{bad}\n10\n{bad}\n20\n"));
+        let output = run(format!("{bad}\n10\n{bad}\n20\n"));
         assert!(output.status.success(), "{bad:?}");
         let printed = String::from_utf8(output.stdout).unwrap();
         assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
@@ -57,6 +57,15 @@ fn an_answer_without_one_number_is_asked_again() {
         assert_eq!(printed.matches("That is not a number.\n").count(), 2);
         assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
     }
+}
+
+#[test]
+fn an_answer_that_is_not_utf8_is_asked_again() {
+    let output = run(b"\xff\n10\n20\n");
+    assert!(output.status.success());
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
+    assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
 }
 
 #[test]

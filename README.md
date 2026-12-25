@@ -19,7 +19,7 @@ Tip (18%): 222.21
 - The tip has two decimals and no thousands separators. The percentage is shown
   rounded to a whole number, but the tip is worked out from the number you typed.
   Both round a half up.
-- It takes no arguments, does one calculation and exits. If an answer has no digits, has two
+- It takes no arguments, does one calculation and exits. If an answer is not UTF-8 text, has no digits, has two
   points, has too many decimals or is too large, it prints `That is not a number.` and asks that
   question again. If the input ends before both answers, it prints `No more input.` to standard
   error and exits with status 1.
