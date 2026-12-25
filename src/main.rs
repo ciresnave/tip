@@ -3,7 +3,11 @@ use std::io::{self, BufRead, Write};
 fn main() {
     println!("Welcome to the tip calculator!");
     let mut lines = io::stdin().lock().lines();
-    let cost = ask("Please enter the total cost before tip: ", &mut lines, cents);
+    let cost = ask(
+        "Please enter the total cost before tip: ",
+        &mut lines,
+        cents,
+    );
     let (percentage, places) = ask("Please enter the tip percentage: ", &mut lines, decimal);
     let one = 10u128.pow(places);
     let tip = divide(u128::from(cost) * u128::from(percentage), 100 * one);
@@ -58,7 +62,8 @@ fn cents(input: &str) -> Option<u64> {
 
 /// `value / by`, with a half rounded up.
 fn divide(value: u128, by: u128) -> u128 {
-    (value + by / 2) / by
+    let rest = value % by;
+    value / by + u128::from(rest >= by - rest)
 }
 
 #[cfg(test)]
