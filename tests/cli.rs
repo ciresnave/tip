@@ -3,7 +3,7 @@ use std::{
     process::{Command, Output, Stdio},
 };
 
-fn run(input: &str) -> Output {
+fn run(input: impl AsRef<[u8]>) -> Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_tip"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -14,7 +14,7 @@ fn run(input: &str) -> Output {
         .stdin
         .take()
         .unwrap()
-        .write_all(input.as_bytes())
+        .write_all(input.as_ref())
         .unwrap();
     child.wait_with_output().unwrap()
 }
@@ -49,7 +49,7 @@ fn a_large_tip_has_no_thousands_separators() {
 #[test]
 fn an_answer_without_one_number_is_asked_again() {
     for bad in ["none", "1.2.3", ""] {
-        let output = run(&format!("{bad}\n10\n{bad}\n20\n"));
+        let output = run(format!("{bad}\n10\n{bad}\n20\n"));
         assert!(output.status.success(), "{bad:?}");
         let printed = String::from_utf8(output.stdout).unwrap();
         assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
@@ -60,6 +60,15 @@ fn an_answer_without_one_number_is_asked_again() {
 }
 
 #[test]
+fn an_answer_that_is_not_utf8_is_asked_again() {
+    let output = run(b"\xff\n10\n20\n");
+    assert!(output.status.success());
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
+    assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
+}
+
+#[test]
 fn input_that_ends_early_exits_with_an_error() {
     for input in ["", "10\n", "none\n"] {
         let output = run(input);
@@ -67,4 +76,24 @@ fn input_that_ends_early_exits_with_an_error() {
         let error = String::from_utf8(output.stderr).unwrap();
         assert!(error.contains("No more input."), "{error}");
     }
+}
+
+#[test]
+fn money_is_exact_and_a_half_cent_is_rounded_up() {
+    for (input, tip) in [
+        ("0.10\n25\n", "Tip (25%): 0.03\n"),
+        ("1234567.89\n100\n", "Tip (100%): 1234567.89\n"),
+        ("10\n12.5\n", "Tip (13%): 1.25\n"),
+    ] {
+        let printed = String::from_utf8(run(input).stdout).unwrap();
+        assert!(printed.ends_with(tip), "{printed}");
+    }
+}
+
+#[test]
+fn a_cost_with_three_decimals_is_asked_again() {
+    let output = run("1.005\n10\n20\n");
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
+    assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
 }
