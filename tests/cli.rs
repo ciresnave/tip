@@ -97,3 +97,32 @@ fn a_cost_with_three_decimals_is_asked_again() {
     assert_eq!(printed.matches("total cost").count(), 2, "{printed}");
     assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
 }
+
+#[test]
+fn input_that_cannot_be_read_exits_with_an_error() {
+    // A directory on Unix and a write-only file on Windows: reading either fails.
+    #[cfg(unix)]
+    let input = std::fs::File::open(".").unwrap();
+    #[cfg(windows)]
+    let input =
+        std::fs::File::create(std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("write-only"))
+            .unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tip"))
+        .stdin(input)
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let started = std::time::Instant::now();
+    while child.try_wait().unwrap().is_none() {
+        if started.elapsed().as_secs() >= 10 {
+            child.kill().unwrap();
+            panic!("still asking after a read error");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(error.contains("Cannot read input"), "{error}");
+}
