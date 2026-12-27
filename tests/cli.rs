@@ -126,3 +126,18 @@ fn input_that_cannot_be_read_exits_with_an_error() {
     let error = String::from_utf8(output.stderr).unwrap();
     assert!(error.contains("Cannot read input"), "{error}");
 }
+
+#[test]
+fn arguments_are_ignored() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tip"))
+        .args(["--help", "100", "50"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(b"10\n20\n").unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success());
+    let printed = String::from_utf8(output.stdout).unwrap();
+    assert!(printed.ends_with("Tip (20%): 2.00\n"), "{printed}");
+}
