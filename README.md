@@ -3,6 +3,14 @@
 A command-line tip calculator. It asks for the cost before tip and the tip
 percentage, then prints the tip.
 
+With [Rust](https://rustup.rs) installed, this installs the `tip` command:
+
+```console
+$ cargo install --git https://github.com/ciresnave/tip
+```
+
+From a clone of the repository, `cargo run --quiet` runs it without installing:
+
 ```console
 $ cargo run --quiet
 Welcome to the tip calculator!
